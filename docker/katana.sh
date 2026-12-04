@@ -26,8 +26,8 @@ function update_katana
 	# Grab new changes
 	git pull || failure "git pull failed"
 
-	# Run pip installer just in case
-	pip install -r requirements.txt || failure "pip install failed"
+	# Sync dependencies just in case
+	uv sync --locked || failure "uv sync failed"
 }
 
 # Ensure we are in the repo
@@ -45,4 +45,4 @@ else
 fi
 
 # Run katana
-python -m katana "$@"
+uv run --locked python -m katana "$@"

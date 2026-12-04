@@ -10,12 +10,12 @@ projects, however it provides a built-in interface in the form of a REPL.
 Using the REPL
 --------------
 
-The Katana REPL is available by simply running the Katana module or through the ``setuptools`` script::
+The Katana REPL is available by simply running the Katana module or through the installed ``katana`` script::
 
     # Run as a python module
-    python -m katana ...
-    # Or using the bundled setuptools script
-    katana ...
+    uv run python -m katana ...
+    # Or using the installed script
+    uv run katana ...
 
 The REPL provides all the features of the Katana module plus some extras, and is implemented using the ``cmd2`` Python
 module. All commands are documented within the REPL itself, and the you can find the most up to date help by running

@@ -12,12 +12,12 @@ Building Documentation
 ----------------------
 
 The auto-generated documention pulls can be created with the `Makefile` included in this folder. 
-**Inside of your virtual environment and in this /docs directory**, you can run the command:
+**In this /docs directory**, you can run the command:
 
 ```
-make html
+uv run --group docs make html
 ```
 
 When that is finished, you can `firefox build/html/index.html` to view the documentation.
 
-You may or may not need some Sphinx dependencies to run that. Theoretically, everything will be installed when running the script.
+The `docs` dependency group installs Sphinx and its theme.

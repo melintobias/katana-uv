@@ -1,0 +1,64 @@
+[project]
+name = "katana"
+version = "2.0"
+description = "Automatic Capture the Flag Problem Solver"
+readme = "README.md"
+authors = [{ name = "John Hammond" }, { name = "Caleb Stewart" }]
+license-files = ["LICENSE.txt", "COPYING.txt"]
+requires-python = "==3.12.*"
+dependencies = [
+    "base58",
+    "bs4",
+    "clipboard",
+    # Newer releases dropped the choices_method argument that the REPL uses.
+    "cmd2==1.0.1",
+    "colorama",
+    "dulwich",
+    # The Python that uv installs uses libedit, where cmd2 disables tab completion.
+    "gnureadline",
+    "jinja2",
+    # 3.8 removed the seaborn-dark style that stego.audio_spectrogram uses.
+    "matplotlib<3.8",
+    "pdftotext",
+    "pillow",
+    # Later commits no longer export factorint, which crypto.rsa uses.
+    "primefac @ git+https://github.com/elliptic-shiho/primefac-fork@a8ac52a",
+    # Later releases raise on non-invertible values, which floods the REPL with
+    # errors from crypto.affine.
+    "pycryptodome<3.17",
+    "pydub",
+    "pyenchant",
+    "pygments",
+    "pyopenssl",
+    # 3.0 removed PdfFileReader, which pdf.pdfcrack uses.
+    "pypdf2<3",
+    "pyperclip",
+    "pysocks",
+    "pytesseract",
+    "python-magic",
+    "pyzbar",
+    "regex",
+    "requests",
+    "scipy",
+    # cmd2 1.0.1 imports pkg_resources, which newer releases removed.
+    "setuptools<81",
+    "watchdog",
+]
+
+[project.urls]
+Repository = "https://github.com/melintobias/katana-uv"
+Upstream = "https://github.com/JohnHammond/katana"
+Documentation = "https://ctf-katana.readthedocs.io"
+
+[project.scripts]
+katana = "katana.__main__:main"
+
+[dependency-groups]
+docs = ["sphinx", "sphinx-rtd-theme"]
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

@@ -1,11 +1,11 @@
-image: ubuntu:18.04
+image: ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie
 
 pages:
     script:
     - apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get install -y python3.7-tk tk-dev python3.7 python3-pip python3-setuptools python3.7-dev python3.7-venv libffi-dev libssl-dev pandoc libgmp3-dev libzbar-dev tesseract-ocr xsel libpoppler-cpp-dev libenchant-2-dev git
-    - python3.7 setup.py install
-    - export TERM=linux && export TERMINFO=/etc/terminfo && make -C docs html
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y libffi-dev libssl-dev pandoc libgmp3-dev libzbar-dev tesseract-ocr xsel libpoppler-cpp-dev libenchant-2-dev git
+    - uv sync --locked --group docs
+    - export TERM=linux && export TERMINFO=/etc/terminfo && uv run --locked --group docs make -C docs html
     - mv ./docs/build/html public
     artifacts:
         paths:

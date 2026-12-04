@@ -1,3 +1,21 @@
+> [!NOTE]
+> **This is a modified fork of [JohnHammond/katana](https://github.com/JohnHammond/katana)
+> that uses [uv](https://docs.astral.sh/uv/) for setup.** It is not affiliated with
+> or maintained by the original authors. Changes made in December 2026:
+>
+> - `pyproject.toml` and `uv.lock` replace `setup.py` and the `requirements.txt` files.
+> - Katana runs on Python 3.12, which uv downloads if you don't have it.
+> - `pycryptodome` replaces `pycrypto`, which no longer installs correctly.
+> - `gmpy` is gone, along with its unused import in the `crypto.rsa` unit. It doesn't
+>   build on Python 3.12.
+> - `cmd2`, `matplotlib`, `primefac`, `pycryptodome`, `pypdf2` and `setuptools` are held
+>   at versions that work with Katana's code.
+> - `gnureadline` is added so that tab completion works with uv's Python.
+> - `argparse`, `dbus-python`, `notify2` and `wheel` are removed because Katana doesn't
+>   need them, and Sphinx is only installed for building the documentation.
+> - The Docker image, GitLab CI job and installation docs use uv.
+>
+> Katana's own code is otherwise unchanged.
 
 [![Run on Repl.it](https://repl.it/badge/github/JohnHammond/katana)](https://repl.it/github/JohnHammond/katana)
 Katana
@@ -36,41 +54,35 @@ trouble you may get into by using this tool.
 Getting Started
 ---------------
 
-We recommend running this with the latest version of Python and inside of a 
+Katana needs Python 3.12 and some system packages. uv takes care of Python and the
 virtual environment.
 
 **On Ubuntu**
 
 ```
 sudo apt update
-sudo apt-get install -y python-tk tk-dev libffi-dev libssl-dev pandoc \
+sudo apt-get install -y build-essential pkg-config libffi-dev libssl-dev pandoc \
 	libgmp3-dev libzbar-dev tesseract-ocr xsel libpoppler-cpp-dev libmpc-dev \
-	libdbus-glib-1-dev ruby libenchant-2-dev apktool nodejs groff binwalk \
+	ruby libenchant-2-dev apktool nodejs groff binwalk \
 	foremost tcpflow poppler-utils exiftool steghide stegsnow bison ffmpeg \
 	libgd-dev less
 ```
 
 **Setup**
 
-```
-python3.7 -m venv env
-source env/bin/activate
-python setup.py install
-```
-
-If things seemed to go wrong during your installation, and you just want a clean 
-slate, you can tear down your virtual environment and start again. Note that 
-you will need to run `python setup.py install` one more time.
-
-If you're on a very old Ubuntu distribution and had to install Python 3.7
-manually, you may need to install `virtualenv` manually, and use `virtualenv`
-vice `python3.7 -m venv` like so:
+[Install uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```
-pip3.7 install virtualenv
-virtualenv env
-source env/bin/activate
+git clone https://github.com/melintobias/katana-uv.git
+cd katana-uv
+uv sync
 ```
+
+This creates a virtual environment in `.venv` with the locked dependencies. You
+don't need to activate it: `uv run katana` runs Katana inside it.
+
+If things seemed to go wrong during your installation, and you just want a clean
+slate, delete `.venv` and run `uv sync` again.
 
 After installation, Katana will still require multiple external dependencies.
 The installation of each of these depends on your distribution and package
@@ -89,13 +101,12 @@ have Katana automatically remove the `results` directory before it runs with
 the `--force` command-line argument.
 
 ```bash
-katana --force -f "FLAG{.*?}" "RkxBR3t0aGlzX2lzX2FfYmFzZTY0X2ZsYWd9"
+uv run katana --force -f "FLAG{.*?}" "RkxBR3t0aGlzX2lzX2FfYmFzZTY0X2ZsYWd9"
 ```
 
 Known issues
 ---------------
-ModuleNotFoundError: No module named 'colorama' -- Run `pip install colorama`
-TypeError: __init__() got a unexpected keyword argument 'choices_method' -- Run `pip uninstall cmd2 && pip install cmd2=="1.0.1"
+`enchant.errors.DictNotFoundError` -- Install a dictionary for your language, such as `hunspell-en-us` on Ubuntu
 
 Framework Methodology
 ---------------------
