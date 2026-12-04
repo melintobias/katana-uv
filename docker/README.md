@@ -14,7 +14,7 @@ There are a lot of dependencies to to install and/or build. Be patient.
 The default command for the docker image is:
 
 ```
-uv run --locked python -m katana -c /data/katana.ini -m \
+.venv/bin/python -m katana -c /data/katana.ini -m \
 	monitor=/data/targets,outdir=/data/results
 ```
 

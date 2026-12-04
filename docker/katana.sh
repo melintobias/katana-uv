@@ -45,4 +45,4 @@ else
 fi
 
 # Run katana
-uv run --locked python -m katana "$@"
+.venv/bin/python -m katana "$@"
