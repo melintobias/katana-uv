@@ -202,9 +202,9 @@ def find_variables(text):
 
     # First, check if this is a public key file.
     beginning_pubkey = re.search(
-        "^-----BEGIN.*?-----\s", text, re.MULTILINE | re.DOTALL
+        r"^-----BEGIN.*?-----\s", text, re.MULTILINE | re.DOTALL
     )
-    ending_pubkey = re.search("-----END.*?-----\s*$", text, re.MULTILINE | re.DOTALL)
+    ending_pubkey = re.search(r"-----END.*?-----\s*$", text, re.MULTILINE | re.DOTALL)
 
     if beginning_pubkey and ending_pubkey:
         pubkey = text[beginning_pubkey.start() : ending_pubkey.end()]

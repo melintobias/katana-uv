@@ -111,7 +111,7 @@ class Unit(FileUnit):
                 resizing = True
                 new_size[1] = 500
             if resizing:
-                self.img = self.img.resize(tuple(new_size), Image.ANTIALIAS)
+                self.img = self.img.resize(tuple(new_size), Image.LANCZOS)
 
             self.data = self.img.load()
 

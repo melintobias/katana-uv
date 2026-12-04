@@ -38,7 +38,11 @@ LETTER_PATTERN = rb"[A-Za-z]+"
 LETTER_REGEX = re.compile(LETTER_PATTERN, re.DOTALL | re.MULTILINE)
 BASE64_REGEX = re.compile(BASE64_PATTERN, re.DOTALL | re.MULTILINE)
 ADDRESS_REGEX = re.compile(ADDRESS_PATTERN, re.DOTALL | re.MULTILINE)
-DICTIONARY = enchant.Dict()
+try:
+    DICTIONARY = enchant.Dict()
+except enchant.errors.Error:
+    # The locale is unset or has no dictionary (e.g. C.UTF-8 in a container)
+    DICTIONARY = enchant.Dict("en_US")
 DICTIONARY_THRESHOLD = 1
 PRINTABLE_BYTES = bytes(string.printable, "utf-8")
 BASE64_BYTES = bytes(string.ascii_letters + string.digits + "=", "utf-8")

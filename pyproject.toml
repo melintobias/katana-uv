@@ -13,7 +13,8 @@ dependencies = [
     # Newer releases dropped the choices_method argument that the REPL uses.
     "cmd2==1.0.1",
     "colorama",
-    "dulwich",
+    # 0.25 requires an object format argument that web.git does not pass.
+    "dulwich<0.25",
     # The Python that uv installs uses libedit, where cmd2 disables tab completion.
     "gnureadline",
     "jinja2",
@@ -40,8 +41,8 @@ dependencies = [
     "regex",
     "requests",
     "scipy",
-    # cmd2 1.0.1 imports pkg_resources, which newer releases removed.
-    "setuptools<81",
+    # cmd2 1.0.1 imports pkg_resources, which 80.8 warns about and 82 removed.
+    "setuptools<80.8",
     "watchdog",
 ]
 

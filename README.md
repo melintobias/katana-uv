@@ -8,8 +8,11 @@
 > - `pycryptodome` replaces `pycrypto`, which no longer installs correctly.
 > - `gmpy` is gone, along with its unused import in the `crypto.rsa` unit. It doesn't
 >   build on Python 3.12.
-> - `cmd2`, `matplotlib`, `primefac`, `pycryptodome`, `pypdf2` and `setuptools` are held
->   at versions that work with Katana's code.
+> - `cmd2`, `dulwich`, `matplotlib`, `primefac`, `pycryptodome`, `pypdf2` and `setuptools`
+>   are held at versions that work with Katana's code.
+> - Image resizing and directory monitoring work with current `pillow` and `watchdog`.
+> - Katana falls back to the `en_US` dictionary when the locale has none, as in containers.
+> - The `web.git` unit no longer crashes when a site exposes its git index.
 > - `gnureadline` is added so that tab completion works with uv's Python.
 > - `argparse`, `dbus-python`, `notify2` and `wheel` are removed because Katana doesn't
 >   need them, and Sphinx is only installed for building the documentation.
@@ -106,7 +109,7 @@ uv run katana --force -f "FLAG{.*?}" "RkxBR3t0aGlzX2lzX2FfYmFzZTY0X2ZsYWd9"
 
 Known issues
 ---------------
-`enchant.errors.DictNotFoundError` -- Install a dictionary for your language, such as `hunspell-en-us` on Ubuntu
+`enchant.errors.DictNotFoundError` -- Install an English dictionary, such as `hunspell-en-us` on Ubuntu
 
 Framework Methodology
 ---------------------

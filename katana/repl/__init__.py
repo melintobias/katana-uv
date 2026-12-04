@@ -240,7 +240,7 @@ class ReplMonitor(JsonMonitor):
                         basewidth = 600
                         wpercent = basewidth / float(img.size[0])
                         hsize = int((float(img.size[1]) * float(wpercent)))
-                        img = img.resize((basewidth, hsize), Image.ANTIALIAS)
+                        img = img.resize((basewidth, hsize), Image.LANCZOS)
                         img.show()
                     except:
                         # If we can't seem to open the image, just ignore it.
@@ -368,7 +368,7 @@ class Repl(cmd2.Cmd):
                     )
                     continue
                 self.directories[abs_path] = self.observer.schedule(
-                    self.fseventhandler, path, True
+                    self.fseventhandler, path, recursive=True
                 )
 
     def finalization_hook(
@@ -636,7 +636,7 @@ class Repl(cmd2.Cmd):
                     )
                     continue
                 self.directories[abs_dir] = self.observer.schedule(
-                    self.fseventhandler, dir, args.recursive
+                    self.fseventhandler, dir, recursive=args.recursive
                 )
         elif args.action == "remove":
             # Remove currently monitored directories
