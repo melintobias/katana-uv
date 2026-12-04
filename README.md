@@ -13,6 +13,7 @@
 > - Image resizing and directory monitoring work with current `pillow` and `watchdog`.
 > - Katana falls back to the `en_US` dictionary when the locale has none, as in containers.
 > - The `web.git` unit no longer crashes when a site exposes its git index.
+> - The `crypto.quipqiup` unit uses quipqiup.com's current API.
 > - `gnureadline` is added so that tab completion works with uv's Python.
 > - `argparse`, `dbus-python`, `notify2` and `wheel` are removed because Katana doesn't
 >   need them, and Sphinx is only installed for building the documentation.
