@@ -23,29 +23,64 @@ URL or potentially useful file.
 """
 
 
-import json  # json is used for communicating with quipqiup.com
+import re
+import time
+from typing import Any, Dict, List
+
 import requests
-import io
-from typing import Any
+from requests.adapters import HTTPAdapter
+from urllib3.util.ssl_ import create_urllib3_context
 
 from katana.unit import NotEnglishAndPrintableUnit, NotApplicable
 from katana.units.crypto import CryptoUnit
 
+URL = "https://quipqiup.com"
+REQUEST_TIMEOUT = 10
+SOLVE_TIMEOUT = 15
 
-def decodeSubstitute(cipher: str, time=3, spaces=True) -> str:
-    """
-    This is stolen from https://github.com/rallip/substituteBreaker
-    All it does is use the ``requests`` module to send the ciphertext to
-    quipqiup and returns the results as a string.
-    """
-    url = "https://6n9n93nlr5.execute-api.us-east-1.amazonaws.com/prod/solve"
-    clues = ""
-    data = {"ciphertext": cipher, "clues": clues, "solve-spaces": spaces, "time": time}
-    headers = {
-        "Content-type": "application/x-www-form-urlencoded",
-    }
 
-    return requests.post(url, data=json.dumps(data), headers=headers).text
+class QuipqiupAdapter(HTTPAdapter):
+    """
+    Offer OpenSSL's default ciphers instead of Python's shorter list.
+    quipqiup.com uses ``DHE-RSA-AES128-SHA``, which Python leaves out, and the
+    handshake hangs without it. Certificates are still verified.
+    """
+
+    def init_poolmanager(self, *args, **kwargs):
+        kwargs["ssl_context"] = create_urllib3_context(ciphers="DEFAULT")
+        super(QuipqiupAdapter, self).init_poolmanager(*args, **kwargs)
+
+
+def solve_substitution(cipher: str) -> List[Dict[str, Any]]:
+    """
+    Submit a ciphertext to quipqiup and poll until it has finished solving.
+
+    :param cipher: The ciphertext to solve.
+
+    :return: The solutions found, each with a ``plaintext`` and a ``logp`` \
+    score. Empty if quipqiup does not finish within ``SOLVE_TIMEOUT`` seconds.
+    """
+
+    with requests.Session() as session:
+        session.mount(URL, QuipqiupAdapter())
+
+        def post(endpoint: str, data: Dict[str, Any]) -> Dict[str, Any]:
+            response = session.post(
+                f"{URL}/{endpoint}", json=data, timeout=REQUEST_TIMEOUT
+            )
+            response.raise_for_status()
+            return response.json()
+
+        job = post("solve", {"ciphertext": cipher, "clues": "", "mode": "auto"})
+        deadline = time.monotonic() + SOLVE_TIMEOUT
+
+        while time.monotonic() < deadline:
+            time.sleep(job["poll_interval"])
+            status = post("status", {"id": job["id"]})
+            if status.get("last"):
+                return status["solutions"]
+
+    return []
 
 
 class Unit(NotEnglishAndPrintableUnit, CryptoUnit):
@@ -77,17 +112,16 @@ class Unit(NotEnglishAndPrintableUnit, CryptoUnit):
 
     def __init__(self, *args, **kwargs):
         super(Unit, self).__init__(*args, **kwargs)
+
         try:
             self.raw_target = self.target.stream.read().decode("utf-8")
         except UnicodeDecodeError:
-            raise units.NotApplicable("unicode error, unlikely usable cryptogram")
+            raise NotApplicable("unicode error, unlikely usable cryptogram")
 
-        try:
-            requests.get(
-                "https://6n9n93nlr5.execute-api.us-east-1.amazonaws.com/prod/solve"
-            )
-        except requests.exceptions.ConnectionError:
-            raise NotApplicable("cannot reach quipqiup solver")
+        # quipqiup only substitutes letters, and replies with invalid JSON
+        # when there are none
+        if not re.search("[A-Za-z]", self.raw_target):
+            raise NotApplicable("no letters to substitute")
 
     def evaluate(self, case: Any) -> None:
         """
@@ -99,15 +133,18 @@ class Unit(NotEnglishAndPrintableUnit, CryptoUnit):
         :return: None. This function should not return any data.
         """
 
-        with io.TextIOWrapper(self.target.stream, encoding="utf-8") as stream:
+        try:
+            solutions = solve_substitution(self.raw_target)
+        except requests.exceptions.RequestException:
+            # quipqiup is unreachable or failing, which says nothing about
+            # the target
+            return
 
-            j = json.loads(decodeSubstitute(stream.read()))
+        found_solution = ""
+        best_score = -10
+        for sol in solutions:
+            if sol["logp"] > best_score:
+                found_solution = sol["plaintext"]
+                best_score = sol["logp"]
 
-            found_solution = ""
-            best_score = -10
-            for sol in j["solutions"]:
-                if sol["logp"] > best_score:
-                    found_solution = sol["plaintext"]
-                    best_score = sol["logp"]
-
-            self.manager.register_data(self, found_solution)
+        self.manager.register_data(self, found_solution)
