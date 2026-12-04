@@ -5,9 +5,9 @@ Installation Instructions
     :maxdepth: -1
 
 Katana is designed first and foremost as a Python module. It is installed with
-`uv <https://docs.astral.sh/uv/>`_, which also provides Python 3.12 if you don't have it. There are a number of binary dependencies which individual units depend on. When running Katana, you
-will be notified of these dependencies if they are missing. A short list is provided below, but may not be up to date
-depending on the units currently installed.
+`uv <https://docs.astral.sh/uv/>`_, which also provides Python 3.12 if you don't have it. There are a number of binary
+dependencies which individual units depend on. When running Katana, you will be notified of these dependencies if they
+are missing. A short list is provided below, but may not be up to date depending on the units currently installed.
 
 Binary Dependencies
 -------------------

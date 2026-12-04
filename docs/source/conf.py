@@ -53,7 +53,6 @@ html_theme = "sphinx_rtd_theme"
 html_theme_options = {
     "canonical_url": "",
     "logo_only": False,
-    "display_version": True,
     "prev_next_buttons_location": "bottom",
     "style_external_links": False,
     # Toc options
@@ -85,12 +84,9 @@ autodoc_mock_imports = [
     "pdftotext",
     "PyPDF2",
     "OpenSSL",
-    "gmpy",
     "primefac",
     "cmd2",
     "watchdog",
-    "dbus",
-    "notify2",
 ]
 
 # Add any paths that contain custom static files (such as style sheets) here,
